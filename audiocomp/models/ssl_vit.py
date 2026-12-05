@@ -1,4 +1,4 @@
-"""MiCLA Table IV ViT-B/16 baselines (EAT, SSLAM) from their official Hugging Face releases.
+"""MiCLA Table IV ViT-B/16 baselines (EAT, SSLAM, BAT) from their official Hugging Face releases.
 
 Each model runs the release's own code. EAT and SSLAM are built from their model files directly, because the
 ``EATModel`` wrapper breaks in both ``transformers`` lines: 5.x needs a ``post_init`` call it never makes, and 4.x does
@@ -86,3 +86,22 @@ class EATEncoder(AudioEncoder):
         x = _kaldi_fbank(audio, mean=-4.268, std=4.569 * 2)
         with torch.no_grad():
             return _pool(self._model.extract_features(x), self._pool)
+
+
+class BATEncoder(AudioEncoder):
+    """``model_dir`` is a snapshot of lrauch/BAT-vit-b16-pretrainedAS2M; its own processor makes the dB, per-clip min-max mel input."""
+
+    sample_rate: int = 16_000
+
+    def __init__(self, model_dir: str, pool: str = "mean") -> None:
+        from transformers import AutoModel
+
+        self._pool = _check_pool(pool, ("mean", "cls"))
+        self._model = AutoModel.from_pretrained(model_dir, trust_remote_code=True).eval()
+        self._processor = _file_module(model_dir, "processing_bat").BatAudioProcessor.from_pretrained(model_dir)
+        self.embedding_dim = self._model.config.hidden_size
+
+    def embed(self, audio: torch.Tensor) -> torch.Tensor:
+        with torch.no_grad():
+            tokens = self._model(input_features=self._processor(audio), return_dict=True).last_hidden_state
+        return _pool(tokens, self._pool)
