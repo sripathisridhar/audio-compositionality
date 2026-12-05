@@ -1,8 +1,8 @@
-"""MiCLA Table IV ViT-B/16 baselines (EAT, SSLAM, BAT) from their official Hugging Face releases.
+"""MiCLA Table IV ViT-B/16 baselines (EAT, SSLAM, AudioMosaic, BAT) from their official Hugging Face releases.
 
 Each model runs the release's own code. EAT and SSLAM are built from their model files directly, because the
 ``EATModel`` wrapper breaks in both ``transformers`` lines: 5.x needs a ``post_init`` call it never makes, and 4.x does
-not copy its nested relative imports.
+not copy its nested relative imports. AudioMosaic's ``modeling.py`` imports ``torchlibrosa``.
 
 Every model takes 1024 x 128 log-mel frames (10.24 s at 16 kHz) and returns a CLS token followed by 512 patch tokens;
 ``pool`` picks the patch-token mean (the repo's time-averaged default) or the CLS token.
@@ -105,3 +105,28 @@ class BATEncoder(AudioEncoder):
         with torch.no_grad():
             tokens = self._model(input_features=self._processor(audio), return_dict=True).last_hidden_state
         return _pool(tokens, self._pool)
+
+
+class AudioMosaicEncoder(AudioEncoder):
+    """``model_dir`` is a snapshot of hanxunh/AudioMosaic-vit-b16-pretrained; ``pool="proj"`` returns its NT-Xent projector output."""
+
+    sample_rate: int = 16_000
+
+    def __init__(self, model_dir: str, pool: str = "mean") -> None:
+        self._pool = _check_pool(pool, ("mean", "cls", "proj"))
+        cfg = json.loads((Path(model_dir) / "config.json").read_text())
+        self._norm = cfg["audio_preprocessing"]
+        # The release's loader imports its sibling ``modeling.py`` by bare name.
+        sys.path.insert(0, model_dir)
+        try:
+            self._model = _file_module(model_dir, "load_model").load_pretrained_encoder(repo_dir=model_dir)
+        finally:
+            sys.path.remove(model_dir)
+        self.embedding_dim = cfg["project_embedding_dim"] if pool == "proj" else cfg["embed_dim"]
+
+    def embed(self, audio: torch.Tensor) -> torch.Tensor:
+        x = _kaldi_fbank(audio, mean=self._norm["norm_mean"], std=self._norm["norm_std"])
+        with torch.no_grad():
+            out = self._model(x)
+        # "proj" follows the release's own path: mean of all tokens, fc_norm, then the projector.
+        return out["z"] if self._pool == "proj" else _pool(out["toks"], self._pool)
