@@ -46,6 +46,8 @@ _REGISTRY: dict[str, type[AudioEncoder]] = {
     "gemma4_audio_proj": Gemma4AudioEncoder,
     "eat_base": EATEncoder,
     "eat_base_cls": EATEncoder,
+    "sslam": EATEncoder,
+    "sslam_cls": EATEncoder,
 }
 
 

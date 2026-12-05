@@ -1,6 +1,6 @@
-"""MiCLA Table IV ViT-B/16 baselines (EAT) from their official Hugging Face releases.
+"""MiCLA Table IV ViT-B/16 baselines (EAT, SSLAM) from their official Hugging Face releases.
 
-Each model runs the release's own code. EAT is built from its model files directly, because the
+Each model runs the release's own code. EAT and SSLAM are built from their model files directly, because the
 ``EATModel`` wrapper breaks in both ``transformers`` lines: 5.x needs a ``post_init`` call it never makes, and 4.x does
 not copy its nested relative imports.
 
@@ -66,7 +66,7 @@ def _file_module(model_dir: str, name: str):
 
 
 class EATEncoder(AudioEncoder):
-    """``model_dir`` is a snapshot of worstchan/EAT-base_epoch30_pretrain."""
+    """``model_dir`` is a snapshot of worstchan/EAT-base_epoch30_pretrain or ta012/SSLAM_pretrain, which ships SSLAM in EAT's format."""
 
     sample_rate: int = 16_000
 
