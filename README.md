@@ -1,6 +1,3 @@
-# This is a fork to evaluate modern audio representations.
-
-
 # audio-compositionality
 
 [![arXiv](https://img.shields.io/badge/arXiv-2603.13685-b31b1b.svg)](https://arxiv.org/abs/2603.13685)
@@ -55,30 +52,19 @@ python cli/eval_a_coat.py configs/random.yaml train.batch_size=128 cache.dir=/fa
 
 ## Encoders added in this fork
 
-Launch these from `configs/base.yaml`, passing the registry name and constructor args on the command line:
+Each encoder's embedding is its final-layer output averaged over time; names ending in `_cls` use the CLS token instead, and names ending in `_proj` use the output of the model's projection head.
 
-```bash
-python cli/eval_a_coat.py configs/base.yaml model.name=dasheng_06b model.size=0.6B
-```
-
-| `model.name` | Constructor args | Embedding (time-averaged) |
-|---|---|---|
-| `dasheng_base`, `dasheng_06b`, `dasheng_12b` | `model.size=base`, `0.6B` or `1.2B` | final-layer tokens (768 / 1280 / 1536) |
-| `midashenglm_7b_audio` | `model.model_dir=<dir with config.json, the index and the audio_encoder shard of mispeech/midashenglm-7b-0804-fp32>` | final-layer tokens (1280) |
-| `m2d_clap` | `model.m2d_repo=<nttcslab/m2d checkout> model.checkpoint=<m2d_clap_vit_base-80x1001p16x16p16kpBpTI-2025/checkpoint-30.pth>` | backbone patch tokens (768) |
-| `m2d_clap_proj` | same as `m2d_clap` | text-aligned `encode_clap_audio` output |
-| `qwen3_omni_aut_instruct`, `qwen3_omni_aut_captioner` | `model.model_dir=<dir with config.json, preprocessor_config.json, the index and the audio_tower shard of Qwen/Qwen3-Omni-30B-A3B-Instruct or -Captioner> model.tap=ln_post` | `ln_post` tokens (1280) |
-| `qwen3_omni_aut_proj` | same as `qwen3_omni_aut_instruct`, with `model.tap=proj2` | `proj2` tokens, the thinker's audio input embeddings (2048) |
-| `gemma4_audio` | `model.model_dir=<dir with config.json, processor_config.json and model.safetensors of google/gemma-4-E4B-it> model.tap=encoder` | last conformer layer tokens (1024) |
-| `gemma4_audio_proj` | same as `gemma4_audio`, with `model.tap=embed_audio` | `embed_audio` tokens, the LLM's audio input embeddings (2560) |
-
-| `eat_base`, `eat_base_cls` | `model.model_dir=<snapshot of worstchan/EAT-base_epoch30_pretrain> model.pool=mean` or `cls` | final-layer patch tokens or CLS token (768) |
-| `sslam`, `sslam_cls` | `model.model_dir=<snapshot of ta012/SSLAM_pretrain>`, `model.pool` as for EAT | final-layer patch tokens or CLS token (768) |
-| `audiomosaic`, `audiomosaic_cls` | `model.model_dir=<snapshot of hanxunh/AudioMosaic-vit-b16-pretrained> model.pool=mean` or `cls` | final-layer patch tokens or CLS token (768) |
-| `audiomosaic_proj` | same as `audiomosaic`, with `model.pool=proj` | NT-Xent projector output (128) |
-| `bat`, `bat_cls` | `model.model_dir=<snapshot of lrauch/BAT-vit-b16-pretrainedAS2M> model.pool=mean` or `cls` | final-layer patch tokens or CLS token (768) |
-
-They also need `dasheng`, `transformers>=5`, `safetensors`, `timm>=0.9`, `einops` and `nnAudio`. The EAT, SSLAM, AudioMosaic and BAT arms are frozen baselines from MiCLA's Table IV. They run in a second environment with `transformers` 4.x, `timm==1.0.30`, `torchlibrosa` (imported by AudioMosaic's release code), `datasets[audio]>=4,<5` and `huggingface_hub<1`, and take 1024 x 128 log-mel frames at 16 kHz, so clips are padded or cut to 10.24 s.
+| Encoder | `model.name` |
+|---|---|
+| Dasheng | `dasheng_base`, `dasheng_06b`, `dasheng_12b` |
+| [MiDashengLM-7B](https://huggingface.co/mispeech/midashenglm-7b-0804-fp32) | `midashenglm_7b_audio` |
+| [M2D-CLAP](https://github.com/nttcslab/m2d) | `m2d_clap`, `m2d_clap_proj` |
+| Qwen3-Omni AuT ([Instruct](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct), [Captioner](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Captioner)) | `qwen3_omni_aut_instruct`, `qwen3_omni_aut_captioner`, `qwen3_omni_aut_proj` |
+| [Gemma 4 E4B](https://huggingface.co/google/gemma-4-E4B-it) | `gemma4_audio`, `gemma4_audio_proj` |
+| [EAT-base](https://huggingface.co/worstchan/EAT-base_epoch30_pretrain) | `eat_base`, `eat_base_cls` |
+| [SSLAM](https://huggingface.co/ta012/SSLAM_pretrain) | `sslam`, `sslam_cls` |
+| [BAT](https://huggingface.co/lrauch/BAT-vit-b16-pretrainedAS2M) | `bat`, `bat_cls` |
+| [AudioMosaic](https://huggingface.co/hanxunh/AudioMosaic-vit-b16-pretrained) | `audiomosaic`, `audiomosaic_cls`, `audiomosaic_proj` |
 
 ## Datasets
 
