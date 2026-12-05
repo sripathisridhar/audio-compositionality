@@ -27,6 +27,7 @@ from .dasheng import DashengEncoder, MiDashengLMAudioEncoder
 from .gemma4_audio import Gemma4AudioEncoder
 from .m2d_clap import M2DCLAPEncoder, M2DCLAPProjEncoder
 from .qwen3_omni_aut import Qwen3OmniAuTEncoder
+from .ssl_vit import AudioMosaicEncoder, BATEncoder, EATEncoder
 
 # One class may serve several names; the name keys the embedding cache and output dir.
 _REGISTRY: dict[str, type[AudioEncoder]] = {
@@ -43,6 +44,15 @@ _REGISTRY: dict[str, type[AudioEncoder]] = {
     "qwen3_omni_aut_proj": Qwen3OmniAuTEncoder,
     "gemma4_audio": Gemma4AudioEncoder,
     "gemma4_audio_proj": Gemma4AudioEncoder,
+    "eat_base": EATEncoder,
+    "eat_base_cls": EATEncoder,
+    "sslam": EATEncoder,
+    "sslam_cls": EATEncoder,
+    "audiomosaic": AudioMosaicEncoder,
+    "audiomosaic_cls": AudioMosaicEncoder,
+    "audiomosaic_proj": AudioMosaicEncoder,
+    "bat": BATEncoder,
+    "bat_cls": BATEncoder,
 }
 
 

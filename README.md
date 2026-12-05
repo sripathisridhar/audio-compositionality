@@ -72,7 +72,13 @@ python cli/eval_a_coat.py configs/base.yaml model.name=dasheng_06b model.size=0.
 | `gemma4_audio` | `model.model_dir=<dir with config.json, processor_config.json and model.safetensors of google/gemma-4-E4B-it> model.tap=encoder` | last conformer layer tokens (1024) |
 | `gemma4_audio_proj` | same as `gemma4_audio`, with `model.tap=embed_audio` | `embed_audio` tokens, the LLM's audio input embeddings (2560) |
 
-They also need `dasheng`, `transformers>=5`, `safetensors`, `timm>=0.9`, `einops` and `nnAudio`.
+| `eat_base`, `eat_base_cls` | `model.model_dir=<snapshot of worstchan/EAT-base_epoch30_pretrain> model.pool=mean` or `cls` | final-layer patch tokens or CLS token (768) |
+| `sslam`, `sslam_cls` | `model.model_dir=<snapshot of ta012/SSLAM_pretrain>`, `model.pool` as for EAT | final-layer patch tokens or CLS token (768) |
+| `audiomosaic`, `audiomosaic_cls` | `model.model_dir=<snapshot of hanxunh/AudioMosaic-vit-b16-pretrained> model.pool=mean` or `cls` | final-layer patch tokens or CLS token (768) |
+| `audiomosaic_proj` | same as `audiomosaic`, with `model.pool=proj` | NT-Xent projector output (128) |
+| `bat`, `bat_cls` | `model.model_dir=<snapshot of lrauch/BAT-vit-b16-pretrainedAS2M> model.pool=mean` or `cls` | final-layer patch tokens or CLS token (768) |
+
+They also need `dasheng`, `transformers>=5`, `safetensors`, `timm>=0.9`, `einops` and `nnAudio`. The EAT, SSLAM, AudioMosaic and BAT arms are frozen baselines from MiCLA's Table IV. They run in a second environment with `transformers` 4.x, `timm==1.0.30`, `torchlibrosa` (imported by AudioMosaic's release code), `datasets[audio]>=4,<5` and `huggingface_hub<1`, and take 1024 x 128 log-mel frames at 16 kHz, so clips are padded or cut to 10.24 s.
 
 ## Datasets
 
